@@ -44,8 +44,8 @@ class ChannelResolutionTests(unittest.TestCase):
         self.assertEqual(match.confidence, "inferred")
 
     def test_partial_name_matching_several_channels_is_not_guessed(self):
-        """'참독'은 두 채널에 걸린다 — 하나로 찍으면 틀린 쪽을 고를 수 있다."""
-        match = resolve_channels("슬랙 참독 채널 내용 알려줘", KNOWN)
+        """'project'은 두 채널에 걸린다 — 하나로 찍으면 틀린 쪽을 고를 수 있다."""
+        match = resolve_channels("슬랙 project 채널 내용 알려줘", KNOWN)
 
         self.assertEqual(match, resolve_channels("", KNOWN))
 

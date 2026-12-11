@@ -285,7 +285,7 @@ class SlackRecencyTests(unittest.TestCase):
         ):
             with self.subTest(query=query):
                 self.assertTrue(_is_generic_slack_recency(query))
-        self.assertFalse(_is_generic_slack_recency("최근 슬랙 참독 개발 내용"))
+        self.assertFalse(_is_generic_slack_recency("최근 슬랙 로봇 개발 내용"))
 
     def test_recent_trip_participant_question_keeps_relevance_ranking(self):
         query = "최근에 부산 갔다 온 사람이 있을까? 당시 참여자들의 담당 업무는?"

@@ -47,7 +47,7 @@ CASES: list[tuple[str, str, str, str | None]] = [
     ("channel", "슬랙에서 운영 내용 알려줘", "rag", "프로젝트운영"),
     ("channel", "슬랙 운영 채널 최근 내용 알려줘", "rag", "프로젝트운영"),
     ("channel", "슬랙 근무일지 채널 최근 내용 알려줘", "rag", "work-log"),
-    ("channel", "슬랙 참독 개발 채널 최근 내용 알려줘", "rag", "project-development"),
+    ("channel", "슬랙 project 개발 채널 최근 내용 알려줘", "rag", "project-development"),
     ("channel", "슬랙의 #프로젝트운영 채널에서 최근 내용 알려줘", "rag", "프로젝트운영"),
     # 없는 채널을 대도 0건으로 끝나면 안 된다. 채널이 비었다고 오해하게 된다.
     ("channel", "슬랙의 #없는채널 에서 최근 내용 알려줘", "rag", None),
@@ -87,7 +87,7 @@ CASES: list[tuple[str, str, str, str | None]] = [
 
     # ── 키워드가 없는 업무 질문: 문턱 0.65 시절 전부 general 로 샜다 ────────
     # 인덱스에 답이 있는데도 그럴듯하게 틀린 일반 지식으로 답하던 것들이다.
-    ("probe", "오로라 배치체계가 뭐야?", "rag", None),
+    ("probe", "샘플 배치체계가 뭐야?", "rag", None),
     ("probe", "공기 흐름이 증산에 어떤 영향을 준대?", "rag", None),
     ("probe", "예시 식당 예약 몇 시야?", "rag", None),
     ("probe", "오이 어노테이션 작업은 어떻게 진행됐어?", "rag", None),
