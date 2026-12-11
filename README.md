@@ -35,15 +35,15 @@ flowchart LR
     L --> P[Direct Path Rendering, no LLM]
 ```
 
-*(The rule-based router targets Korean queries; examples below show intent equivalents.)*
+*(The rule-based router in [`labrag/router.py`](labrag/router.py) matches Korean query patterns; English translations are shown below, with Korean trigger examples in [`README.ko.md`](README.ko.md).)*
 
-| Mode | Example Query (Korean intent) | Behavior |
+| Mode | Example Query (translated) | Behavior |
 |---|---|---|
-| `general` | "초보자 운동 루틴을 알려줘" *(general advice)* | Answers directly via the LLM without internal retrieval. |
-| `rag` | "지난달 프로젝트 회의 내용을 정리해줘" *(internal notes)* | Retrieves grounded evidence from Qdrant Drive + Slack indexes. |
-| `web` | "웹에서 최근 스마트팜 정책 알려줘" *(explicit web)* | Queries external web search (Tavily) directly without Qwen3 reranking. |
-| `rag_web` | "내부 로봇 과제와 웹 최신 업계 동향을 비교해줘" *(internal + web)* | Runs internal RAG and web search concurrently (`asyncio.gather`) and separates citations. |
-| `location` | "Conference_2026.pdf가 어디 있어?" *(file location)* | Combines filename/path catalog lookup, file-level synopsis (`docsyn`) semantic search, and live Google Drive API search, rendering paths directly without LLM hallucination. |
+| `general` | "Suggest a beginner workout routine" | Answers directly via the LLM without internal retrieval. |
+| `rag` | "Summarize last month's project meeting notes" | Retrieves grounded evidence from Qdrant Drive + Slack indexes. |
+| `web` | "Search the web for recent smart-farm policy updates" | Queries external web search (Tavily) directly without Qwen3 reranking. |
+| `rag_web` | "Compare our robot project with recent web industry trends" | Runs internal RAG and web search concurrently (`asyncio.gather`) and separates citations. |
+| `location` | "Where is Conference_2026.pdf?" | Combines filename/path catalog lookup, file-level synopsis (`docsyn`) semantic search, and live Google Drive API search, rendering paths directly without LLM hallucination. |
 
 In `auto` mode, [`labrag/router.py`](labrag/router.py) evaluates forced modes, Open WebUI helper tasks, file-location intent, explicit source hints, internal work terms, and recency/web signals, falling back to a lightweight internal probe for ambiguous queries.
 
