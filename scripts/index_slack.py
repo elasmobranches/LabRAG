@@ -5,8 +5,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 import uuid
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from qdrant_client import models as qm
 
@@ -64,9 +67,11 @@ def main() -> int:
 
     write_jsonl(messages, Path(args.raw))
     chunks = contextual_chunks(messages)
-    if args.contexts:
+    if args.contexts and Path(args.contexts).exists():
         contexts = {}
         for line in Path(args.contexts).read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
             row = json.loads(line)
             contexts[(row["channel_id"], row["thread_ts"])] = row["context"]
         chunks = contextual_chunks(messages, thread_contexts=contexts)

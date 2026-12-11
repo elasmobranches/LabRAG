@@ -352,7 +352,11 @@ def _log_route_event(
 async def health() -> dict:
     models: Models = _state["models"]
     store: Store = _state["store"]
-    out = {"models": models.health(), "qdrant": store.stats()}
+    try:
+        qdrant_status = store.stats()
+    except Exception as e:
+        qdrant_status = type(e).__name__
+    out = {"models": models.health(), "qdrant": qdrant_status}
     try:
         r = await _state["http"].get(f"{settings.vllm_url}/models", timeout=5)
         out["gen"] = "ok" if r.status_code == 200 else f"HTTP {r.status_code}"

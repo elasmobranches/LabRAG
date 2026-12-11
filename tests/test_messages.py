@@ -61,7 +61,7 @@ class MessageBuilderTests(unittest.TestCase):
         drive = result_hit("회의록.docx", "https://drive.google.com/file/1")
         slack = result_hit(
             "Slack · #프로젝트운영 · thread 1785399154.691819",
-            "https://slack.com/archives/C07RXJNFGAC/p1785399154691819",
+            "https://slack.com/archives/C000EXAMPLE/p1785399154691819",
             source="slack",
         )
         block = Retrieved([drive, slack], [0.9, 0.8], "질문", 2).sources_block()
@@ -83,7 +83,7 @@ class MessageBuilderTests(unittest.TestCase):
             result_hit("회의록.docx", "https://drive.google.com/file/1"),
             result_hit(
                 "Slack · #프로젝트운영 · thread 1785399154.691819",
-                "https://slack.com/archives/C07RXJNFGAC/p1785399154691819",
+                "https://slack.com/archives/C000EXAMPLE/p1785399154691819",
                 source="slack",
             ),
         ], [0.9, 0.8], "질문", 2)
@@ -104,7 +104,7 @@ class MessageBuilderTests(unittest.TestCase):
         slack_only = Retrieved([
             result_hit(
                 "Slack · #프로젝트운영 · thread 1785399154.691819",
-                "https://slack.com/archives/C07RXJNFGAC/p1785399154691819",
+                "https://slack.com/archives/C000EXAMPLE/p1785399154691819",
                 source="slack",
             )
         ], [0.9], "질문", 1)

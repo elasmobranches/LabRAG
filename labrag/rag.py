@@ -840,7 +840,7 @@ def _retrieve_canonical(query: str, catalog: ManifestCatalog, record: CanonicalR
 # 목록이라 별도 연산(operation)으로 canonical_records.json 에 등록해뒀다.
 #
 # "최근 N년"처럼 기간을 걸러 답하지는 않는다 — 폴더명이 발행연도를 일관되게
-# 담고 있지 않아(예: "학위논문", "동규님논문작업") 신뢰할 수 있는 파싱 기준이
+# 담고 있지 않아(예: "학위논문", "member_thesis_draft") 신뢰할 수 있는 파싱 기준이
 # 없다. 대신 §28과 같은 방식으로 각 폴더의 최신 mod_time을
 # 그대로 보여주고, "몇 년치인지" 판단은 생성모델이 근거를 보고 하게 둔다.
 def _retrieve_subfolder_listing(query: str, record: CanonicalRecord, store: Store,

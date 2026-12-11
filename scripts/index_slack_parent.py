@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Slack 스레드 전체를 parent vector로 인덱싱한다."""
 from __future__ import annotations
-import argparse, json, uuid
+import argparse, json, sys, uuid
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from qdrant_client import models as qm
 from labrag.models import Models
 from labrag.store import DENSE, Store

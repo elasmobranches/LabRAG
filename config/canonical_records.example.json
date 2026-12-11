@@ -1,11 +1,12 @@
 {
-  "records": [
-    {
-      "key": "lab_overview",
+  "records": {
+    "lab_overview": {
       "intent_terms": ["연구실 소개", "랩 소개"],
+      "context_terms": ["자료", "문서", "파일"],
       "exclude_if_present": ["다른 연구실"],
       "filename_hints": ["lab-overview"],
-      "preferred_roots": ["[Workspace]/operations"]
+      "preferred_roots": ["[Workspace]/operations"],
+      "operation": "canonical_record"
     }
-  ]
+  }
 }

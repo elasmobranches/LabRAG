@@ -121,7 +121,7 @@ class NoisySlackStore(FakeSlackStore):
             slack_hit("580.0", "<@U456> 님이 채널을 떠남"),
             slack_hit(
                 "570.0",
-                "*Agtech Research*의 초대로 인해 *partner*이(가) "
+                "*Example Lab*의 초대로 인해 *partner*이(가) "
                 "이 채널에 참여했습니다.",
             ),
             slack_hit(
@@ -326,27 +326,27 @@ class SlackRecencyTests(unittest.TestCase):
     def test_slack_permalink_uses_channel_and_root_thread_timestamp(self):
         self.assertTrue(callable(_slack_permalink))
         self.assertEqual(
-            _slack_permalink("C07RXJNFGAC", "1785399154.691819"),
-            "https://slack.com/archives/C07RXJNFGAC/p1785399154691819",
+            _slack_permalink("C000EXAMPLE", "1785399154.691819"),
+            "https://slack.com/archives/C000EXAMPLE/p1785399154691819",
         )
 
     def test_slack_permalink_rejects_invalid_identifiers(self):
         self.assertTrue(callable(_slack_permalink))
         self.assertEqual(_slack_permalink("C1", "1785399154.691819"), "")
-        self.assertEqual(_slack_permalink("C07RXJNFGAC", "not-a-ts"), "")
+        self.assertEqual(_slack_permalink("C000EXAMPLE", "not-a-ts"), "")
 
     def test_sanitized_slack_hit_renders_clickable_source(self):
         hit = slack_hit("1785399154.691819", "업무 기록")
-        hit.payload["channel_id"] = "C07RXJNFGAC"
+        hit.payload["channel_id"] = "C000EXAMPLE"
         _sanitize_slack_hits([hit])
-        expected = "https://slack.com/archives/C07RXJNFGAC/p1785399154691819"
+        expected = "https://slack.com/archives/C000EXAMPLE/p1785399154691819"
         self.assertEqual(hit.payload["file_url"], expected)
         sources = Retrieved([hit], [1.0], "질문", 1).sources_block()
         self.assertIn(f"]({expected})", sources)
 
     def test_slack_permalink_preserves_existing_url_and_drive_url(self):
         slack = slack_hit("1785399154.691819", "업무 기록")
-        slack.payload["channel_id"] = "C07RXJNFGAC"
+        slack.payload["channel_id"] = "C000EXAMPLE"
         slack.payload["file_url"] = "https://workspace.slack.com/custom"
         drive = drive_hit()
         original_drive_url = drive.payload["file_url"]
