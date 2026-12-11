@@ -37,6 +37,8 @@ PROMPT = """다음은 연구실 Slack의 한 대화 스레드다.
 def load_threads(path: Path) -> dict[tuple[str, str], dict]:
     grouped = {}
     for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
         m = json.loads(line)
         key = (m["channel_id"], m["thread_ts"])
         grouped.setdefault(key, {"channel_id": m["channel_id"], "channel": m["channel_name"],

@@ -17,10 +17,14 @@ def main() -> int:
     ap.add_argument("--collection",default=COLLECTION); args=ap.parse_args()
     grouped={}
     for line in Path(args.raw).read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
         m=json.loads(line); grouped.setdefault((m["channel_id"],m["thread_ts"]),[]).append(m)
-    contexts={}; cp=Path(args.contexts)
-    if cp.exists():
-        for line in cp.read_text(encoding="utf-8").splitlines():
+    contexts={}
+    if args.contexts and Path(args.contexts).is_file():
+        for line in Path(args.contexts).read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
             x=json.loads(line); contexts[(x["channel_id"],x["thread_ts"])] = x["context"]
     parents=[]
     for (channel_id,thread_ts),ms in grouped.items():

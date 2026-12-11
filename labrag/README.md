@@ -11,5 +11,5 @@ Core Python package implementing the LabRAG backend, retrieval pipelines, ingest
 | **Retrieval & Prompting** | `rag.py`, `store.py` (Qdrant), `catalog.py`, `docsynopsis.py`, `web_search.py` (Tavily) |
 | **Hybrid File Location** | `location.py`, `location_merge.py`, `drive_live.py`, `ancestry.py`, `rclone_auth.py` |
 | **Drive Ingestion** | `drive.py`, `scope.py`, `fetch.py`, `filetypes.py`, `parse.py`, `tabular.py`, `chunk.py`, `listing.py`, `manifest.py`, `index.py` |
-| **Slack & Refresh** | `slack.py` (collection, secret redaction, thread chunking), `refresh.py` (7-stage incremental refresh) |
+| **Slack & Refresh** | `slack.py` (collection & thread chunking), `refresh.py` (7-stage incremental refresh) |
 | **Experimental Pilots** | `chunkctx.py`, `contextual.py`, `latechunk.py` (archived pilot modules not wired into the default serving path) |

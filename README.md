@@ -23,25 +23,27 @@ flowchart LR
     I --> R{5-Way Router}
     R -->|general| G[Direct LLM]
     R -->|rag| D[Drive + Slack Retrieval]
-    R -->|web| W[Web Search]
+    R -->|web| W[Tavily Web Search]
     R -->|rag_web| H[Internal + Web Parallel]
     R -->|location| L[Hybrid File Location]
-    D --> K[Merge & Rerank]
-    W --> K
+    D --> K[Merge & Qwen3 Rerank]
     H --> K
-    L --> K
     K --> C{Evidence Gate}
     C --> A[Answer Generation]
+    W --> A
     A --> S[Citations & Search Notes]
+    L --> P[Direct Path Rendering, no LLM]
 ```
 
-| Mode | Example Query | Behavior |
+*(The rule-based router targets Korean queries; examples below show intent equivalents.)*
+
+| Mode | Example Query (Korean intent) | Behavior |
 |---|---|---|
-| `general` | "Suggest a beginner workout routine" | Answers directly via the LLM without internal retrieval. |
-| `rag` | "Summarize last month's project meeting notes" | Retrieves grounded evidence from Qdrant Drive + Slack indexes. |
-| `web` | "Find recent smart-farm policy updates" | Queries external web search (Tavily) only. |
-| `rag_web` | "Compare our robot project with recent industry trends" | Runs internal RAG and web search concurrently (`asyncio.gather`) and separates citations. |
-| `location` | "Where is Conference_2026.pdf?" | Combines filename/path catalog lookup, file-level synopsis (`docsyn`) semantic search, and live Google Drive API search (bypassing LLM path hallucination). |
+| `general` | "초보자 운동 루틴을 알려줘" *(general advice)* | Answers directly via the LLM without internal retrieval. |
+| `rag` | "지난달 프로젝트 회의 내용을 정리해줘" *(internal notes)* | Retrieves grounded evidence from Qdrant Drive + Slack indexes. |
+| `web` | "웹에서 최근 스마트팜 정책 알려줘" *(explicit web)* | Queries external web search (Tavily) directly without Qwen3 reranking. |
+| `rag_web` | "내부 로봇 과제와 웹 최신 업계 동향을 비교해줘" *(internal + web)* | Runs internal RAG and web search concurrently (`asyncio.gather`) and separates citations. |
+| `location` | "Conference_2026.pdf가 어디 있어?" *(file location)* | Combines filename/path catalog lookup, file-level synopsis (`docsyn`) semantic search, and live Google Drive API search, rendering paths directly without LLM hallucination. |
 
 In `auto` mode, [`labrag/router.py`](labrag/router.py) evaluates forced modes, Open WebUI helper tasks, file-location intent, explicit source hints, internal work terms, and recency/web signals, falling back to a lightweight internal probe for ambiguous queries.
 
@@ -51,9 +53,9 @@ In `auto` mode, [`labrag/router.py`](labrag/router.py) evaluates forced modes, O
 
 - **OpenAI-compatible FastAPI proxy (`labrag/server.py`):** Integrates directly with Open WebUI while keeping routing, retrieval, citation formatting, and failure isolation inside the backend.
 - **Measured reranking & deduplication decisions (`labrag/models.py`, `labrag/rag.py`):** Switched from raw `/v1/rerank` to Qwen3 prompt-formatted `/classify` scoring (raising relevant-pair score from `0.049` to `0.9994`), and disabled aggressive dedup by default based on paired McNemar evaluation (`p = 0.0312`).
-- **Structure-aware multi-format ingestion (`labrag/parse.py`, `labrag/tabular.py`, `labrag/chunk.py`):** Parses PDF, Office (`.docx`/`.xlsx`/`.pptx`), Korean `.hwp`/`.hwpx`, and tabular files; preserves table row/column structure and prevents large documents from monopolizing top-k via grouped Qdrant search (`search_grouped`).
+- **Structure-aware multi-format ingestion (`labrag/parse.py`, `labrag/tabular.py`, `labrag/chunk.py`, `labrag/store.py`):** Parses PDF, Office (`.docx`/`.xlsx`/`.pptx`), Korean `.hwp`/`.hwpx`, and tabular files while preserving table row/column structure; also includes grouped Qdrant retrieval (`search_grouped`, off by default via `GROUPED_ENABLED = False` in `labrag/rag.py`).
 - **Live Google Drive hybrid location (`labrag/location.py`, `labrag/drive_live.py`, `labrag/ancestry.py`):** Merges indexed catalog matches, file-level synopsis search, and live Drive API results by file ID with root-ancestry verification so unindexed new files are still discoverable.
-- **Graceful degradation & observability:** Isolates failures across Qdrant, Tavily, Slack, and Drive Live; exposes `/health` startup states (`ConnectError` → `ReadError` → `ok`) and Tavily quota counters; redacts secrets in Slack ingestion and `RcloneOAuth` repr.
+- **Graceful degradation & observability:** Isolates failures across Qdrant, Tavily, Slack, and Drive Live; exposes `/health` startup states (`ConnectError` → `ReadError` → `ok`) and Tavily quota counters; redacts secrets at retrieval time for Slack hits (`_redact_slack_secrets` in `labrag/rag.py`) and in `RcloneOAuth` repr.
 - **232 offline unit tests (`tests/`):** Covers routing, intent/date parsing, Slack channel normalization, Drive OAuth/ancestry/merge, web-search fallback, weekly refresh stages, and public-repo security audits with zero external API calls.
 
 ---
@@ -67,7 +69,7 @@ In `auto` mode, [`labrag/router.py`](labrag/router.py) evaluates forced modes, O
 | 3 | [`labrag/rag.py`](labrag/rag.py) | Multi-source candidate fusion, reranking, source balancing, and prompt construction |
 | 4 | [`labrag/store.py`](labrag/store.py) | Qdrant queries, grouped search, and metadata-based recency/folder lookups |
 | 5 | [`labrag/drive_live.py`](labrag/drive_live.py) | Live Google Drive API fallback for newly added unindexed files |
-| 6 | [`labrag/slack.py`](labrag/slack.py) | Slack channel collection, secret redaction, and thread-level chunking |
+| 6 | [`labrag/slack.py`](labrag/slack.py) | Slack channel collection and thread-level chunking |
 | 7 | [`labrag/refresh.py`](labrag/refresh.py) | 7-stage incremental weekly refresh orchestration and health checks |
 
 See [`docs/architecture.md`](docs/architecture.md) *(in Korean)* for detailed component interactions and data flow.

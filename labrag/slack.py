@@ -30,9 +30,23 @@ class SlackMessage:
     permalink: str | None = None
 
 
+def _load_env_token(key: str = "SLACK_TOKEN", env_path: Path = Path(".env")) -> str | None:
+    if not env_path.is_file():
+        return None
+    for line in env_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        if k.strip() == key:
+            val = v.strip().strip('"').strip("'")
+            return val or None
+    return None
+
+
 class SlackClient:
     def __init__(self, token: str | None = None, timeout: float = 60.0) -> None:
-        self.token = token or os.environ.get("SLACK_TOKEN")
+        self.token = token or os.environ.get("SLACK_TOKEN") or _load_env_token()
         if not self.token:
             raise SlackAPIError("SLACK_TOKEN 환경변수가 없습니다")
         self.http = httpx.Client(
